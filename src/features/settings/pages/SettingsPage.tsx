@@ -1,17 +1,32 @@
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useThemeStore } from '@/stores/themeStore';
 import { THEMES, THEME_IDS } from '@/types/theme';
 import type { ThemeId } from '@/types/theme';
 import { InstallPrompt } from '@/components/ui/InstallPrompt';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { AppShell } from '@/components/layout/AppShell';
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const { themeId, setTheme } = useThemeStore();
   const currentLang = i18n.language as 'he' | 'en';
+  const BackIcon = currentLang === 'he' ? ArrowRight : ArrowLeft;
 
   return (
-    <div className="min-h-dvh p-4" style={{ backgroundColor: 'var(--color-bg)' }}>
-      <div className="max-w-lg mx-auto pt-8">
+    <AppShell>
+      <div className="max-w-lg mx-auto">
+        {/* Back button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-1 text-sm mt-3 mb-4 transition-colors"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
+          <BackIcon size={16} />
+          <span>{currentLang === 'he' ? 'חזרה' : 'Back'}</span>
+        </button>
+
         <h1
           className="text-2xl font-bold mb-8"
           style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text)' }}
@@ -125,6 +140,6 @@ export default function SettingsPage() {
           </div>
         </section>
       </div>
-    </div>
+    </AppShell>
   );
 }

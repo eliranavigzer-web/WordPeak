@@ -135,8 +135,16 @@ export function useGenerateContent<T = StoryContent>(
         return;
       }
 
-      // The Edge Function returns the content JSON directly
-      setData(responseData as T);
+      // The Edge Function wraps the content: { ok, content, model, usage }
+      // Extract the actual content payload
+      const payload = (responseData as Record<string, unknown>);
+      if (payload.ok === false) {
+        setError((payload.error as string) || 'Content generation failed');
+        setIsLoading(false);
+        return;
+      }
+      const content = payload.content ?? responseData;
+      setData(content as T);
       setIsLoading(false);
     } catch (err) {
       // Ignore if a newer request has been fired

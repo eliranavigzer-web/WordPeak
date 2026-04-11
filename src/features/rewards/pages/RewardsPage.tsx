@@ -116,14 +116,24 @@ export default function RewardsPage() {
       </div>
 
       {/* ── Claim Reward CTA ─────────────────────────── */}
-      <Button
-        fullWidth
-        onClick={() => setShowClaimModal(true)}
-        className="mb-6"
-      >
-        <Gift size={18} />
-        <span className="ms-2">{t('rewards.claimReward')}</span>
-      </Button>
+      {xp >= 20 ? (
+        <Button
+          fullWidth
+          onClick={() => setShowClaimModal(true)}
+          className="mb-6"
+        >
+          <Gift size={18} />
+          <span className="ms-2">{t('rewards.claimReward')}</span>
+        </Button>
+      ) : (
+        <Card padding="sm" className="mb-6 text-center opacity-70">
+          <p className="text-sm text-text-secondary py-2">
+            {lang === 'he'
+              ? `🎁 השלימו לפחות שיעור אחד כדי לדרוש פרס מההורים!`
+              : `🎁 Complete at least one lesson to claim a reward!`}
+          </p>
+        </Card>
+      )}
 
       {/* ── Earned achievements ──────────────────────── */}
       {earned.length > 0 && (
@@ -283,57 +293,58 @@ function ClaimRewardModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <motion.div
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 100, opacity: 0 }}
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
         transition={{ type: 'spring', damping: 25 }}
-        className="relative w-full max-w-sm bg-surface rounded-2xl shadow-2xl p-6 max-h-[85vh] overflow-y-auto"
+        className="relative w-full max-w-sm bg-surface rounded-2xl shadow-2xl p-5 overflow-y-auto"
+        style={{ maxHeight: '80dvh' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 end-4 text-text-secondary hover:text-text-base z-10"
+          className="absolute top-3 end-3 text-text-secondary hover:text-text-base z-10"
         >
           <X size={20} />
         </button>
 
         {/* Header */}
-        <div className="text-center mb-4">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-2"
+        <div className="text-center mb-3">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full mb-2"
             style={{ background: 'var(--gradient-main)' }}
           >
-            <Gift size={28} className="text-text-on-primary" />
+            <Gift size={24} className="text-text-on-primary" />
           </div>
-          <h2 className="text-lg font-bold font-display text-text-base">
+          <h2 className="text-base font-bold font-display text-text-base">
             {t('rewards.claimReward')}
           </h2>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="grid grid-cols-2 gap-2 mb-3">
           <div className="text-center p-2 rounded-lg bg-surface-hover">
-            <div className="text-lg font-bold text-secondary flex items-center justify-center gap-1">
-              <Flame size={16} /> {streak}
+            <div className="text-base font-bold text-secondary flex items-center justify-center gap-1">
+              <Flame size={14} /> {streak}
             </div>
             <div className="text-xs text-text-secondary">
               {t('dashboard.streak')}
             </div>
           </div>
           <div className="text-center p-2 rounded-lg bg-surface-hover">
-            <div className="text-lg font-bold text-accent flex items-center justify-center gap-1">
-              <Star size={16} /> {xp.toLocaleString()}
+            <div className="text-base font-bold text-accent flex items-center justify-center gap-1">
+              <Star size={14} /> {xp.toLocaleString()}
             </div>
             <div className="text-xs text-text-secondary">{t('common.xp')}</div>
           </div>
         </div>
 
         {/* Preview message */}
-        <div className="text-sm text-text-secondary bg-surface-hover rounded-lg p-3 mb-4 whitespace-pre-line" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+        <div className="text-xs text-text-secondary bg-surface-hover rounded-lg p-2.5 mb-3 whitespace-pre-line" dir={lang === 'he' ? 'rtl' : 'ltr'}>
           {lang === 'he'
             ? `היי! 🎉\nאני ${displayName} ואני לומד/ת אנגלית ב-EnglishApp!\nצברתי ${xp} נקודות ניסיון ורצף של ${streak} ימים! 🔥\nמגיע לי פרס? 🎁`
             : `Hey! 🎉\nI'm ${displayName} and I'm learning English on EnglishApp!\nI've earned ${xp} XP and a ${streak}-day streak! 🔥\nCan I get a reward? 🎁`}
@@ -344,10 +355,10 @@ function ClaimRewardModal({
           onClick={() => handleWhatsAppShare(link, lang === 'he'
             ? `היי! 🎉\nאני ${displayName} ואני לומד/ת אנגלית ב-EnglishApp!\nצברתי ${xp} נקודות ניסיון ורצף של ${streak} ימים! 🔥\nמגיע לי פרס? 🎁`
             : `Hey! 🎉\nI'm ${displayName} and I'm learning English on EnglishApp!\nI've earned ${xp} XP and a ${streak}-day streak! 🔥\nCan I get a reward? 🎁`)}
-          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg text-white font-bold text-base cursor-pointer"
+          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg text-white font-bold text-sm cursor-pointer"
           style={{ backgroundColor: '#25D366' }}
         >
-          <MessageCircle size={20} />
+          <MessageCircle size={18} />
           {t('rewards.shareWhatsApp')}
         </button>
       </motion.div>
