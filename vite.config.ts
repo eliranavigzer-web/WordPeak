@@ -72,7 +72,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    outDir: 'deploy',
+    outDir: 'build-output',
     emptyOutDir: true,
   },
 });

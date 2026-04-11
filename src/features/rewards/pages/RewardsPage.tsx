@@ -28,6 +28,26 @@ import { useGamificationStore } from '@/stores/gamificationStore';
 import type { AchievementWithStatus } from '@/stores/gamificationStore';
 import { buildClaimRewardLink, buildAchievementShareLink } from '@/utils/whatsapp';
 
+/**
+ * Share via Web Share API (works well on mobile — lets user pick contact).
+ * Falls back to api.whatsapp.com/send which is more reliable than wa.me
+ * on iOS when no phone number is specified.
+ */
+async function handleWhatsAppShare(_waLink: string, text: string) {
+  // Try native share first — gives the best UX on mobile
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return;
+    } catch {
+      // User cancelled or share failed — fall through to WhatsApp link
+    }
+  }
+  // Fallback: use api.whatsapp.com which handles no-number shares better than wa.me on iOS
+  const fallbackUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+  window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+}
+
 export default function RewardsPage() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'he' ? 'he' : 'en') as 'he' | 'en';
@@ -271,65 +291,65 @@ function ClaimRewardModal({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
         transition={{ type: 'spring', damping: 25 }}
-        className="w-full max-w-sm bg-surface rounded-2xl shadow-2xl p-6"
+        className="relative w-full max-w-sm bg-surface rounded-2xl shadow-2xl p-6 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 end-4 text-text-secondary hover:text-text-base"
+          className="absolute top-4 end-4 text-text-secondary hover:text-text-base z-10"
         >
           <X size={20} />
         </button>
 
         {/* Header */}
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-3"
+        <div className="text-center mb-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-2"
             style={{ background: 'var(--gradient-main)' }}
           >
-            <Gift size={32} className="text-text-on-primary" />
+            <Gift size={28} className="text-text-on-primary" />
           </div>
-          <h2 className="text-xl font-bold font-display text-text-base">
+          <h2 className="text-lg font-bold font-display text-text-base">
             {t('rewards.claimReward')}
           </h2>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          <div className="text-center p-3 rounded-lg bg-surface-hover">
-            <div className="text-xl font-bold text-secondary flex items-center justify-center gap-1">
-              <Star size={16} /> {xp.toLocaleString()}
-            </div>
-            <div className="text-xs text-text-secondary">{t('common.xp')}</div>
-          </div>
-          <div className="text-center p-3 rounded-lg bg-surface-hover">
-            <div className="text-xl font-bold text-accent flex items-center justify-center gap-1">
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="text-center p-2 rounded-lg bg-surface-hover">
+            <div className="text-lg font-bold text-secondary flex items-center justify-center gap-1">
               <Flame size={16} /> {streak}
             </div>
             <div className="text-xs text-text-secondary">
               {t('dashboard.streak')}
             </div>
           </div>
+          <div className="text-center p-2 rounded-lg bg-surface-hover">
+            <div className="text-lg font-bold text-accent flex items-center justify-center gap-1">
+              <Star size={16} /> {xp.toLocaleString()}
+            </div>
+            <div className="text-xs text-text-secondary">{t('common.xp')}</div>
+          </div>
         </div>
 
         {/* Preview message */}
-        <div className="text-sm text-text-secondary bg-surface-hover rounded-lg p-3 mb-6 whitespace-pre-line" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+        <div className="text-sm text-text-secondary bg-surface-hover rounded-lg p-3 mb-4 whitespace-pre-line" dir={lang === 'he' ? 'rtl' : 'ltr'}>
           {lang === 'he'
             ? `היי! 🎉\nאני ${displayName} ואני לומד/ת אנגלית ב-EnglishApp!\nצברתי ${xp} נקודות ניסיון ורצף של ${streak} ימים! 🔥\nמגיע לי פרס? 🎁`
             : `Hey! 🎉\nI'm ${displayName} and I'm learning English on EnglishApp!\nI've earned ${xp} XP and a ${streak}-day streak! 🔥\nCan I get a reward? 🎁`}
         </div>
 
         {/* WhatsApp button */}
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg text-white font-bold text-base"
+        <button
+          onClick={() => handleWhatsAppShare(link, lang === 'he'
+            ? `היי! 🎉\nאני ${displayName} ואני לומד/ת אנגלית ב-EnglishApp!\nצברתי ${xp} נקודות ניסיון ורצף של ${streak} ימים! 🔥\nמגיע לי פרס? 🎁`
+            : `Hey! 🎉\nI'm ${displayName} and I'm learning English on EnglishApp!\nI've earned ${xp} XP and a ${streak}-day streak! 🔥\nCan I get a reward? 🎁`)}
+          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg text-white font-bold text-base cursor-pointer"
           style={{ backgroundColor: '#25D366' }}
         >
           <MessageCircle size={20} />
           {t('rewards.shareWhatsApp')}
-        </a>
+        </button>
       </motion.div>
     </motion.div>
   );
@@ -362,42 +382,45 @@ function ShareAchievementModal({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
         transition={{ type: 'spring', damping: 25 }}
-        className="w-full max-w-sm bg-surface rounded-2xl shadow-2xl p-6 text-center"
+        className="relative w-full max-w-sm bg-surface rounded-2xl shadow-2xl p-6 text-center max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 end-4 text-text-secondary hover:text-text-base"
+          className="absolute top-4 end-4 text-text-secondary hover:text-text-base z-10"
         >
           <X size={20} />
         </button>
 
         <div
-          className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-3"
+          className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-3"
           style={{ background: 'var(--gradient-main)' }}
         >
-          <Trophy size={32} className="text-text-on-primary" />
+          <Trophy size={28} className="text-text-on-primary" />
         </div>
 
-        <h2 className="text-xl font-bold font-display text-text-base mb-2">
+        <h2 className="text-lg font-bold font-display text-text-base mb-2">
           {title}
         </h2>
-        <p className="text-sm text-text-secondary mb-6">
+        <p className="text-sm text-text-secondary mb-4">
           {lang === 'he'
             ? 'שתפו את ההישג שלכם עם ההורים!'
             : 'Share your achievement with your parents!'}
         </p>
 
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg text-white font-bold text-base"
+        <button
+          onClick={() => {
+            const shareText = lang === 'he'
+              ? `היי! 🏆\nהשגתי הישג חדש ב-EnglishApp!\n${title}`
+              : `Hey! 🏆\nI just unlocked: ${title} on EnglishApp!`;
+            handleWhatsAppShare(link, shareText);
+          }}
+          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg text-white font-bold text-base cursor-pointer"
           style={{ backgroundColor: '#25D366' }}
         >
           <MessageCircle size={20} />
           {t('rewards.shareWhatsApp')}
-        </a>
+        </button>
       </motion.div>
     </motion.div>
   );

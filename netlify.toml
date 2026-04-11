@@ -1,6 +1,6 @@
 [build]
   command = "npm run build"
-  publish = "deploy"
+  publish = "build-output"
 
 # SPA redirect: all routes go to index.html
 [[redirects]]

@@ -18,8 +18,10 @@
 
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { CEFR_LEVEL_INFO } from '@/types/learning';
+import { Settings } from 'lucide-react';
 import { BottomNav } from './BottomNav';
 
 interface AppShellProps {
@@ -36,6 +38,7 @@ export function AppShell({
   hideNav = false,
 }: AppShellProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const profile = useAuthStore((s) => s.profile);
 
   const levelInfo = profile ? CEFR_LEVEL_INFO[profile.current_level] : null;
@@ -51,23 +54,38 @@ export function AppShell({
               {t('app.name')}
             </h1>
 
-            {/* Right side: level badge + XP */}
-            {profile && levelInfo && (
-              <div className="flex items-center gap-2">
-                {/* XP counter */}
-                <span className="text-sm font-semibold text-text-secondary">
-                  {profile.total_xp.toLocaleString()} {t('common.xp')}
-                </span>
+            {/* Right side: level badge + XP + settings */}
+            <div className="flex items-center gap-2">
+              {profile && levelInfo && (
+                <>
+                  {/* XP counter */}
+                  <span className="text-sm font-semibold text-text-secondary">
+                    {profile.total_xp.toLocaleString()} {t('common.xp')}
+                  </span>
 
-                {/* Level badge */}
-                <span
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold text-white"
-                  style={{ backgroundColor: levelInfo.color }}
-                >
-                  {profile.current_level}
-                </span>
-              </div>
-            )}
+                  {/* Level badge */}
+                  <span
+                    className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold text-white"
+                    style={{ backgroundColor: levelInfo.color }}
+                  >
+                    {profile.current_level}
+                  </span>
+                </>
+              )}
+
+              {/* Settings button */}
+              <button
+                onClick={() => navigate('/settings')}
+                className="p-2 rounded-full transition-colors"
+                style={{
+                  backgroundColor: 'var(--color-primary-light)',
+                  color: 'var(--color-primary)',
+                }}
+                aria-label={t('nav.settings')}
+              >
+                <Settings size={20} />
+              </button>
+            </div>
           </div>
         </header>
       )}
