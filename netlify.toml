@@ -10,6 +10,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  VITE_SUPABASE_URL = "https://gdtszknnvmhbfwkwcvyp.supabase.co"
+  VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkdHN6a25udm1oYmZ3a3djdnlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4OTgyMjksImV4cCI6MjA5MTQ3NDIyOX0.H3jBeC92CITg3lKF7O4JJblWkURKr4nvlRNcLxwVuv0"
 
 # Security headers
 [[headers]]
