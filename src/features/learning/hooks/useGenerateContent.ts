@@ -13,6 +13,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/services/supabase/client';
 import type { CEFRLevel } from '@/types/learning';
 
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+
 // ─── Types ────────────────────────────────────────────────────────
 
 export type ContentType = 'story' | 'quiz' | 'game' | 'conversation';
@@ -128,53 +131,48 @@ export function useGenerateContent<T = StoryContent>(
     setData(null);
 
     try {
-      console.log('[useGenerateContent] invoking edge function', {
+      console.log('[useGenerateContent] invoking edge function via direct fetch', {
         contentType,
         topicSlug,
         userLevel,
       });
 
-      const { data: responseData, error: fnError } = await withTimeout(
-        supabase.functions.invoke('generate-content', {
-          body: {
-            contentType,
-            topicSlug,
-            userLevel,
+      // Get current session token for Authorization header
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      const response = await withTimeout(
+        fetch(`${SUPABASE_URL}/functions/v1/generate-content`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {}),
           },
+          body: JSON.stringify({ contentType, topicSlug, userLevel }),
         }),
         GENERATE_TIMEOUT_MS
       );
 
-      console.log('[useGenerateContent] response received', {
-        hasData: !!responseData,
-        hasError: !!fnError,
-      });
-
       // Ignore if a newer request has been fired
       if (currentRequestId !== requestIdRef.current) return;
 
-      if (fnError) {
-        console.error('[useGenerateContent] fnError:', fnError);
-        setError(fnError.message || 'Failed to generate content');
+      const payload = await response.json();
+
+      console.log('[useGenerateContent] response received', {
+        status: response.status,
+        ok: payload.ok,
+      });
+
+      if (!response.ok || payload.ok === false) {
+        const errMsg = payload.error || `Server error (${response.status})`;
+        console.error('[useGenerateContent] server error:', errMsg);
+        setError(errMsg);
         setIsLoading(false);
         return;
       }
 
-      if (!responseData) {
-        setError('No content returned from the server');
-        setIsLoading(false);
-        return;
-      }
-
-      // The Edge Function wraps the content: { ok, content, model, usage }
-      // Extract the actual content payload
-      const payload = (responseData as Record<string, unknown>);
-      if (payload.ok === false) {
-        setError((payload.error as string) || 'Content generation failed');
-        setIsLoading(false);
-        return;
-      }
-      const content = payload.content ?? responseData;
+      const content = payload.content ?? payload;
       setData(content as T);
       setIsLoading(false);
     } catch (err) {
