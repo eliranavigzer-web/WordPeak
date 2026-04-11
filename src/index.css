@@ -1,0 +1,325 @@
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+/* ============================================
+   THEME CSS VARIABLES
+   Each theme overrides these via [data-theme]
+   ============================================ */
+
+:root {
+  /* Default theme (Kawaii) is applied as fallback */
+  --color-primary: #f472b6;
+  --color-primary-hover: #ec4899;
+  --color-primary-light: #fce7f3;
+  --color-secondary: #a78bfa;
+  --color-secondary-hover: #8b5cf6;
+  --color-accent: #34d399;
+  --color-accent-hover: #10b981;
+
+  --color-bg: #fffbfe;
+  --color-surface: #ffffff;
+  --color-surface-hover: #fdf2f8;
+  --color-surface-elevated: #ffffff;
+
+  --color-text: #1f2937;
+  --color-text-secondary: #6b7280;
+  --color-text-inverse: #ffffff;
+  --color-text-on-primary: #ffffff;
+
+  --color-border: #e5e7eb;
+  --color-border-focus: #f472b6;
+
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  --gradient-main: linear-gradient(135deg, #f472b6 0%, #a78bfa 100%);
+  --gradient-hero: linear-gradient(180deg, #fce7f3 0%, #ede9fe 100%);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --font-primary: 'Rubik', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Rubik', sans-serif;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-glow: 0 0 20px rgba(244, 114, 182, 0.3);
+}
+
+/* ============================================
+   PRINCESS THEME
+   ============================================ */
+[data-theme="princess"] {
+  --color-primary: #e879a8;
+  --color-primary-hover: #db5a93;
+  --color-primary-light: #fdf2f8;
+  --color-secondary: #c084fc;
+  --color-secondary-hover: #a855f7;
+  --color-accent: #fbbf24;
+  --color-accent-hover: #f59e0b;
+
+  --color-bg: #fdf8fc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #fdf2f8;
+  --color-surface-elevated: #fffbfe;
+
+  --color-text: #4a1942;
+  --color-text-secondary: #9d6b9e;
+  --color-text-inverse: #ffffff;
+  --color-text-on-primary: #ffffff;
+
+  --color-border: #f3d1e7;
+  --color-border-focus: #e879a8;
+
+  --gradient-main: linear-gradient(135deg, #e879a8 0%, #c084fc 50%, #fbbf24 100%);
+  --gradient-hero: linear-gradient(180deg, #fdf2f8 0%, #f5f3ff 50%, #fffbeb 100%);
+
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 2rem;
+
+  --font-display: 'Fredoka', 'Comic Sans MS', cursive;
+
+  --shadow-glow: 0 0 25px rgba(232, 121, 168, 0.35);
+}
+
+/* ============================================
+   GAMING THEME
+   ============================================ */
+[data-theme="gaming"] {
+  --color-primary: #22d3ee;
+  --color-primary-hover: #06b6d4;
+  --color-primary-light: #0c2d3e;
+  --color-secondary: #a3e635;
+  --color-secondary-hover: #84cc16;
+  --color-accent: #f43f5e;
+  --color-accent-hover: #e11d48;
+
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-hover: #293548;
+  --color-surface-elevated: #334155;
+
+  --color-text: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-inverse: #0f172a;
+  --color-text-on-primary: #0f172a;
+
+  --color-border: #334155;
+  --color-border-focus: #22d3ee;
+
+  --gradient-main: linear-gradient(135deg, #22d3ee 0%, #a3e635 100%);
+  --gradient-hero: linear-gradient(180deg, #0f172a 0%, #1a1a3e 100%);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  --font-primary: 'Rubik', 'Consolas', monospace;
+  --font-display: 'Orbitron', 'Rubik', monospace;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 30px rgba(34, 211, 238, 0.4);
+}
+
+/* ============================================
+   SPORTS THEME
+   ============================================ */
+[data-theme="sports"] {
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-light: #dbeafe;
+  --color-secondary: #f97316;
+  --color-secondary-hover: #ea580c;
+  --color-accent: #10b981;
+  --color-accent-hover: #059669;
+
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-surface-elevated: #ffffff;
+
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-inverse: #ffffff;
+  --color-text-on-primary: #ffffff;
+
+  --color-border: #cbd5e1;
+  --color-border-focus: #3b82f6;
+
+  --gradient-main: linear-gradient(135deg, #3b82f6 0%, #f97316 100%);
+  --gradient-hero: linear-gradient(180deg, #dbeafe 0%, #fff7ed 100%);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+
+  --font-primary: 'Rubik', 'Arial Black', sans-serif;
+  --font-display: 'Rubik', 'Impact', sans-serif;
+
+  --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+/* ============================================
+   SPACE THEME
+   ============================================ */
+[data-theme="space"] {
+  --color-primary: #818cf8;
+  --color-primary-hover: #6366f1;
+  --color-primary-light: #1a1640;
+  --color-secondary: #c084fc;
+  --color-secondary-hover: #a855f7;
+  --color-accent: #2dd4bf;
+  --color-accent-hover: #14b8a6;
+
+  --color-bg: #0f0b24;
+  --color-surface: #1a1640;
+  --color-surface-hover: #252050;
+  --color-surface-elevated: #2d2660;
+
+  --color-text: #e2e8f0;
+  --color-text-secondary: #a5b4cb;
+  --color-text-inverse: #0f0b24;
+  --color-text-on-primary: #ffffff;
+
+  --color-border: #2d2660;
+  --color-border-focus: #818cf8;
+
+  --gradient-main: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #2dd4bf 100%);
+  --gradient-hero: linear-gradient(180deg, #0f0b24 0%, #1a1040 50%, #0f2030 100%);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --font-primary: 'Rubik', 'Segoe UI', sans-serif;
+  --font-display: 'Orbitron', 'Rubik', sans-serif;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 30px rgba(129, 140, 248, 0.35);
+}
+
+/* ============================================
+   KAWAII THEME (explicit — same as :root)
+   ============================================ */
+[data-theme="kawaii"] {
+  /* Inherits :root values */
+}
+
+/* ============================================
+   TAILWIND V4 THEME TOKEN MAPPING
+   ============================================ */
+@theme {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-light: var(--color-primary-light);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-hover: var(--color-secondary-hover);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-surface-elevated: var(--color-surface-elevated);
+
+  --color-text-base: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-text-on-primary: var(--color-text-on-primary);
+
+  --color-border: var(--color-border);
+  --color-border-focus: var(--color-border-focus);
+
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-info: var(--color-info);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  --font-primary: var(--font-primary);
+  --font-display: var(--font-display);
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+html {
+  font-family: var(--font-primary);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+html[dir="rtl"] {
+  text-align: right;
+}
+
+html[dir="ltr"] {
+  text-align: left;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrollbar styling for dark themes */
+[data-theme="gaming"] ::-webkit-scrollbar,
+[data-theme="space"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-theme="gaming"] ::-webkit-scrollbar-track,
+[data-theme="space"] ::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+
+[data-theme="gaming"] ::-webkit-scrollbar-thumb,
+[data-theme="space"] ::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+/* Smooth transitions for theme switching */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
