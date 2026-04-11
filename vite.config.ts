@@ -44,15 +44,33 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Exclude Edge Function calls from SW — POST requests can be
+        // silently dropped by Workbox's caching strategies.
+        navigateFallbackDenylist: [/^\/functions/],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+            // Only cache REST API GET requests, NOT edge function invocations
+            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
             handler: 'NetworkFirst',
+            method: 'GET',
             options: {
-              cacheName: 'supabase-api',
+              cacheName: 'supabase-rest',
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 60, // 1 hour
+              },
+            },
+          },
+          {
+            // Cache auth token refreshes for offline resilience
+            urlPattern: /^https:\/\/.*\.supabase\.co\/auth\/v1\/.*/i,
+            handler: 'NetworkFirst',
+            method: 'GET',
+            options: {
+              cacheName: 'supabase-auth',
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 5,
               },
             },
           },

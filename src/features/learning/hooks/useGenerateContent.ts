@@ -89,6 +89,23 @@ export interface UseGenerateContentResult<T = unknown> {
   refetch: () => void;
 }
 
+// ─── Timeout helper ──────────────────────────────────────────────
+
+const GENERATE_TIMEOUT_MS = 45_000; // 45 seconds
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('Request timed out — please try again.')),
+      ms
+    );
+    promise.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); }
+    );
+  });
+}
+
 // ─── Hook ─────────────────────────────────────────────────────────
 
 export function useGenerateContent<T = StoryContent>(
@@ -111,19 +128,33 @@ export function useGenerateContent<T = StoryContent>(
     setData(null);
 
     try {
-      const { data: responseData, error: fnError } =
-        await supabase.functions.invoke('generate-content', {
+      console.log('[useGenerateContent] invoking edge function', {
+        contentType,
+        topicSlug,
+        userLevel,
+      });
+
+      const { data: responseData, error: fnError } = await withTimeout(
+        supabase.functions.invoke('generate-content', {
           body: {
             contentType,
             topicSlug,
             userLevel,
           },
-        });
+        }),
+        GENERATE_TIMEOUT_MS
+      );
+
+      console.log('[useGenerateContent] response received', {
+        hasData: !!responseData,
+        hasError: !!fnError,
+      });
 
       // Ignore if a newer request has been fired
       if (currentRequestId !== requestIdRef.current) return;
 
       if (fnError) {
+        console.error('[useGenerateContent] fnError:', fnError);
         setError(fnError.message || 'Failed to generate content');
         setIsLoading(false);
         return;
@@ -150,6 +181,7 @@ export function useGenerateContent<T = StoryContent>(
       // Ignore if a newer request has been fired
       if (currentRequestId !== requestIdRef.current) return;
 
+      console.error('[useGenerateContent] catch:', err);
       const message =
         err instanceof Error ? err.message : 'An unexpected error occurred';
       setError(message);
