@@ -10,7 +10,6 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/services/supabase/client';
 import type { CEFRLevel } from '@/types/learning';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
@@ -137,9 +136,19 @@ export function useGenerateContent<T = StoryContent>(
         userLevel,
       });
 
-      // Get current session token for Authorization header
-      const { data: sessionData } = await supabase.auth.getSession();
-      const accessToken = sessionData?.session?.access_token;
+      // Get current session token for Authorization header.
+      // Read from localStorage to avoid supabase-js lock contention on page load.
+      let accessToken: string | undefined;
+      try {
+        const stored = localStorage.getItem(
+          `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`
+        );
+        if (stored) {
+          accessToken = JSON.parse(stored)?.access_token;
+        }
+      } catch {
+        // Ignore — will call without user token (verify_jwt is off)
+      }
 
       const response = await withTimeout(
         fetch(`${SUPABASE_URL}/functions/v1/generate-content`, {
