@@ -93,7 +93,7 @@ export interface UseGenerateContentResult<T = unknown> {
 
 // ─── Timeout helper ──────────────────────────────────────────────
 
-const GENERATE_TIMEOUT_MS = 45_000; // 45 seconds
+const GENERATE_TIMEOUT_MS = 90_000; // 90 seconds — OpenAI needs time for full lesson content
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
