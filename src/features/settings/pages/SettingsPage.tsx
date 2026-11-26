@@ -3,6 +3,7 @@ import { useThemeStore } from '@/stores/themeStore';
 import { THEMES, THEME_IDS } from '@/types/theme';
 import type { ThemeId } from '@/types/theme';
 import { InstallPrompt } from '@/components/ui/InstallPrompt';
+import { AppShell } from '@/components/layout/AppShell';
 
 export default function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -10,10 +11,10 @@ export default function SettingsPage() {
   const currentLang = i18n.language as 'he' | 'en';
 
   return (
-    <div className="min-h-dvh p-4" style={{ backgroundColor: 'var(--color-bg)' }}>
-      <div className="max-w-lg mx-auto pt-8">
+    <AppShell>
+      <div>
         <h1
-          className="text-2xl font-bold mb-8"
+          className="text-2xl font-bold mb-8 mt-4"
           style={{ fontFamily: 'var(--font-display)', color: 'var(--color-text)' }}
         >
           {t('settings.title')}
@@ -125,6 +126,6 @@ export default function SettingsPage() {
           </div>
         </section>
       </div>
-    </div>
+    </AppShell>
   );
 }

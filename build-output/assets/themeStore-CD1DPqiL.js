@@ -1,0 +1,2 @@
+import{n as e}from"./authStore-DBjr_MeC.js";function t(e){document.documentElement.setAttribute(`data-theme`,e)}var n=e(e=>({themeId:`kawaii`,setTheme:n=>{t(n),e({themeId:n})}}));t(`kawaii`);export{n as t};
+//# sourceMappingURL=themeStore-CD1DPqiL.js.map

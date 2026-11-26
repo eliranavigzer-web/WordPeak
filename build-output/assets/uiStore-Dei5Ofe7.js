@@ -1,0 +1,2 @@
+import{n as e}from"./authStore-DBjr_MeC.js";var t=0,n=e(e=>({language:`he`,toasts:[],mobileMenuOpen:!1,setLanguage:t=>e({language:t}),addToast:(n,r=`info`,i=4e3)=>{let a=`toast-${++t}`,o={id:a,message:n,type:r,duration:i,createdAt:Date.now()};e(e=>({toasts:[...e.toasts,o]})),setTimeout(()=>{e(e=>({toasts:e.toasts.filter(e=>e.id!==a)}))},i)},removeToast:t=>e(e=>({toasts:e.toasts.filter(e=>e.id!==t)})),setMobileMenuOpen:t=>e({mobileMenuOpen:t})}));export{n as t};
+//# sourceMappingURL=uiStore-Dei5Ofe7.js.map

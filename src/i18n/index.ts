@@ -20,9 +20,10 @@ i18n
     ns: ['common'],
 
     detection: {
-      // Don't auto-detect — always start with Hebrew.
-      // User can switch explicitly in settings.
-      order: ['localStorage', 'navigator'],
+      // Prefer localStorage (user's explicit choice), fall back to Hebrew.
+      // Don't use navigator — most Israeli users have English browsers
+      // but we want Hebrew by default.
+      order: ['localStorage'],
       caches: ['localStorage'],
       lookupLocalStorage: 'english-app-lang',
     },
@@ -40,9 +41,16 @@ export default i18n;
 
 /**
  * Helper to update the document direction when language changes.
+ * Also persists the choice to localStorage so the LanguageDetector
+ * picks it up on next load.
  */
 export function applyLanguageDirection(lang: string): void {
   const dir = lang === 'he' ? 'rtl' : 'ltr';
   document.documentElement.setAttribute('dir', dir);
   document.documentElement.setAttribute('lang', lang);
+  try {
+    localStorage.setItem('english-app-lang', lang);
+  } catch {
+    // localStorage may be unavailable in some contexts
+  }
 }

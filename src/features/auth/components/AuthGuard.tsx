@@ -27,6 +27,7 @@ export function AuthGuard({ children, requireOnboarding = false }: AuthGuardProp
   const session = useAuthStore((s) => s.session);
   const profile = useAuthStore((s) => s.profile);
   const initialized = useAuthStore((s) => s.initialized);
+  const loading = useAuthStore((s) => s.loading);
   const location = useLocation();
 
   // Still loading the initial auth check — show spinner
@@ -43,8 +44,18 @@ export function AuthGuard({ children, requireOnboarding = false }: AuthGuardProp
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
-  // Logged in but hasn't done placement test, and this route requires it
-  if (requireOnboarding && profile && !profile.onboarding_done) {
+  // Profile still loading — show spinner (don't render children prematurely)
+  if (requireOnboarding && !profile && loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-bg">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  // Logged in but hasn't done placement test, and this route requires it.
+  // Also redirect if profile is null (no profile row yet = definitely not onboarded).
+  if (requireOnboarding && (!profile || !profile.onboarding_done)) {
     return <Navigate to="/placement-test" replace />;
   }
 
