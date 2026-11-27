@@ -1,2 +1,0 @@
-import{t as e}from"./jsx-runtime-N2JEpN_D.js";var t=e(),n={sm:`w-4 h-4 border-2`,md:`w-8 h-8 border-3`,lg:`w-12 h-12 border-4`};function r({size:e=`md`,className:r=``}){return(0,t.jsxs)(`div`,{role:`status`,className:`inline-flex items-center justify-center ${r}`,children:[(0,t.jsx)(`div`,{className:[`rounded-full animate-spin`,`border-primary border-t-transparent`,n[e]].join(` `)}),(0,t.jsx)(`span`,{className:`sr-only`,children:`Loading…`})]})}export{r as t};
-//# sourceMappingURL=Spinner-uXVo0w5s.js.map
